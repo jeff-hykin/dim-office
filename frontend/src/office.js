@@ -32,32 +32,32 @@ export function buildOffice() {
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...repeat);
     if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
-  const concreteTex = canvasTexture(256, (g, w) => { g.fillStyle = '#aaa79f'; g.fillRect(0, 0, w, w); for (let i = 0; i < 8500; i++) { const v = Math.floor(100 + rand() * 90); g.fillStyle = `rgba(${v},${v},${v},.2)`; g.fillRect(rand() * w, rand() * w, 1 + rand() * 3, 1 + rand() * 3); } }, [1, 2]);
-  const woodTex = canvasTexture(512, (g, w) => { g.fillStyle = '#c6a16f'; g.fillRect(0, 0, w, w); for (let i = 0; i < 320; i++) { g.strokeStyle = `rgba(102,69,34,${.025 + rand() * .055})`; const x = rand() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 12, 180, x - 10, 300, x + 7, w); g.stroke(); } });
+  const concreteTex = canvasTexture(256, (g, w) => { g.fillStyle = '#aaa79f'; g.fillRect(0, 0, w, w); for (let i = 0; i < 8500; i++) { const v = Math.floor(100 + rand() * 90); g.fillStyle = `rgba(${v},${v},${v},.2)`; g.fillRect(rand() * w, rand() * w, 1 + rand() * 3, 1 + rand() * 3); } }, [1, 2]); // theme-ok: the office's own materials and signs, part of the 3D world
+  const woodTex = canvasTexture(512, (g, w) => { g.fillStyle = '#c6a16f'; g.fillRect(0, 0, w, w); for (let i = 0; i < 320; i++) { g.strokeStyle = `rgba(102,69,34,${.025 + rand() * .055})`; const x = rand() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 12, 180, x - 10, 300, x + 7, w); g.stroke(); } }); // theme-ok: the office's own materials and signs, part of the 3D world
   const oakTex = canvasTexture(1024, (g, w) => {
     for (let i = 0; i < 8; i++) {
-      g.fillStyle = `hsl(33, ${29 + rand() * 8}%, ${58 + rand() * 8}%)`; g.fillRect(i * 128, 0, 128, w);
-      g.strokeStyle = 'rgba(73,46,27,.33)'; g.lineWidth = 1.4; g.strokeRect(i * 128 + .7, 0, 126.6, w);
+      g.fillStyle = `hsl(33, ${29 + rand() * 8}%, ${58 + rand() * 8}%)`; g.fillRect(i * 128, 0, 128, w); // theme-ok: the office's own materials and signs, part of the 3D world
+      g.strokeStyle = 'rgba(73,46,27,.33)'; g.lineWidth = 1.4; g.strokeRect(i * 128 + .7, 0, 126.6, w); // theme-ok: the office's own materials and signs, part of the 3D world
       const joint = i % 3 * 280 + 170; g.beginPath(); g.moveTo(i * 128, joint); g.lineTo(i * 128 + 128, joint); g.stroke();
-      for (let j = 0; j < 55; j++) { const x = i * 128 + rand() * 126; g.strokeStyle = 'rgba(96,64,33,.07)'; g.lineWidth = .5 + rand(); g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 3, 300, x - 3, 800, x + 1, w); g.stroke(); }
+      for (let j = 0; j < 55; j++) { const x = i * 128 + rand() * 126; g.strokeStyle = 'rgba(96,64,33,.07)'; g.lineWidth = .5 + rand(); g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 3, 300, x - 3, 800, x + 1, w); g.stroke(); } // theme-ok: the office's own materials and signs, part of the 3D world
     }
   }, [DIM.width / 1.6, DIM.length / 2.4]);
-  const tileTex = canvasTexture(256, (g, w) => { g.fillStyle = '#514d43'; g.fillRect(0, 0, w, w); for (let x = 0; x < w; x += 32) for (let y = 0; y < w; y += 32) { g.fillStyle = `hsl(36,12%,${55 + rand() * 12}%)`; g.fillRect(x + 2, y + 2, 27, 27); } }, [8, 10]);
-  const meshTex = canvasTexture(64, (g, w) => { g.fillStyle = '#444'; g.fillRect(0, 0, w, w); g.fillStyle = 'white'; for (let i = 0; i < w; i += 4) { g.fillRect(i, 0, 1.5, w); g.fillRect(0, i, w, 1.5); } }, [2, 3], false);
+  const tileTex = canvasTexture(256, (g, w) => { g.fillStyle = '#514d43'; g.fillRect(0, 0, w, w); for (let x = 0; x < w; x += 32) for (let y = 0; y < w; y += 32) { g.fillStyle = `hsl(36,12%,${55 + rand() * 12}%)`; g.fillRect(x + 2, y + 2, 27, 27); } }, [8, 10]); // theme-ok: the office's own materials and signs, part of the 3D world
+  const meshTex = canvasTexture(64, (g, w) => { g.fillStyle = '#444'; g.fillRect(0, 0, w, w); g.fillStyle = 'white'; for (let i = 0; i < w; i += 4) { g.fillRect(i, 0, 1.5, w); g.fillRect(0, i, w, 1.5); } }, [2, 3], false); // theme-ok: the office's own materials and signs, part of the 3D world
 
   const S = (o) => new T.MeshStandardMaterial(o);
   const m = {
-    white: S({ color: 0xeeeae1, roughness: .68 }), wall: S({ color: 0xedeee7, roughness: .91 }), black: S({ color: 0x222727, roughness: .64 }),
-    timber: S({ map: woodTex, roughness: .67 }), darkWood: S({ map: woodTex, color: 0x966448, roughness: .65 }),
+    white: S({ color: 0xeeeae1, roughness: .68 }), wall: S({ color: 0xedeee7, roughness: .91 }), black: S({ color: 0x222727, roughness: .64 }), // theme-ok: the office's own materials and signs, part of the 3D world
+    timber: S({ map: woodTex, roughness: .67 }), darkWood: S({ map: woodTex, color: 0x966448, roughness: .65 }), // theme-ok: the office's own materials and signs, part of the 3D world
     concrete: S({ map: concreteTex, bumpMap: concreteTex, bumpScale: .012, roughness: .95 }),
-    fabric: S({ color: 0x948b86, roughness: 1 }), clay: S({ color: 0x854f4b, roughness: 1 }), greyPad: S({ color: 0x645f5c, roughness: 1 }),
-    mesh: S({ color: 0xa1a39f, alphaMap: meshTex, alphaTest: .4, side: T.DoubleSide, roughness: .9 }),
-    glass: S({ color: 0xb7d1d1, transparent: true, opacity: .13, roughness: .15, depthWrite: false, side: T.DoubleSide }),
-    steel: S({ color: 0xa4acac, metalness: .65, roughness: .48 }), red: S({ color: 0xad3524, roughness: .56, metalness: .25 }),
-    green: S({ color: 0x335537, roughness: .83, side: T.DoubleSide }), lightGreen: S({ color: 0x678147, roughness: .9, side: T.DoubleSide }),
-    soil: S({ color: 0x3d3326, roughness: 1 }), rug: S({ color: 0x696861, roughness: 1 }), greyDoor: S({ color: 0x737e83, roughness: .7 }),
-    screen: S({ color: 0x0c1016, roughness: .22 }), glow: new T.MeshBasicMaterial({ color: 0xffde9e }),
-    water: S({ color: 0xabc3c8, transparent: true, opacity: .62, roughness: .2 }),
+    fabric: S({ color: 0x948b86, roughness: 1 }), clay: S({ color: 0x854f4b, roughness: 1 }), greyPad: S({ color: 0x645f5c, roughness: 1 }), // theme-ok: the office's own materials and signs, part of the 3D world
+    mesh: S({ color: 0xa1a39f, alphaMap: meshTex, alphaTest: .4, side: T.DoubleSide, roughness: .9 }), // theme-ok: the office's own materials and signs, part of the 3D world
+    glass: S({ color: 0xb7d1d1, transparent: true, opacity: .13, roughness: .15, depthWrite: false, side: T.DoubleSide }), // theme-ok: the office's own materials and signs, part of the 3D world
+    steel: S({ color: 0xa4acac, metalness: .65, roughness: .48 }), red: S({ color: 0xad3524, roughness: .56, metalness: .25 }), // theme-ok: the office's own materials and signs, part of the 3D world
+    green: S({ color: 0x335537, roughness: .83, side: T.DoubleSide }), lightGreen: S({ color: 0x678147, roughness: .9, side: T.DoubleSide }), // theme-ok: the office's own materials and signs, part of the 3D world
+    soil: S({ color: 0x3d3326, roughness: 1 }), rug: S({ color: 0x696861, roughness: 1 }), greyDoor: S({ color: 0x737e83, roughness: .7 }), // theme-ok: the office's own materials and signs, part of the 3D world
+    screen: S({ color: 0x0c1016, roughness: .22 }), glow: new T.MeshBasicMaterial({ color: 0xffde9e }), // theme-ok: the office's own materials and signs, part of the 3D world
+    water: S({ color: 0xabc3c8, transparent: true, opacity: .62, roughness: .2 }), // theme-ok: the office's own materials and signs, part of the 3D world
   };
   const arch = layers.architecture, furn = layers.furniture;
 
@@ -88,7 +88,7 @@ export function buildOffice() {
       else box('glass-panel', .025, h, pw - .045, 0, h / 2 + .035, c, m.glass, g);
       if (blinds) {
         const b = new T.Group(); b.position.copy(g.position); b.rotation.copy(g.rotation); layers.blinds.add(b);
-        box('roller-blind', .012, 1.72, pw - .055, .06, 2.18, c, S({ color: 0xe4e6de, transparent: true, opacity: .45, roughness: 1, depthWrite: false, side: T.DoubleSide }), b);
+        box('roller-blind', .012, 1.72, pw - .055, .06, 2.18, c, S({ color: 0xe4e6de, transparent: true, opacity: .45, roughness: 1, depthWrite: false, side: T.DoubleSide }), b); // theme-ok: the office's own materials and signs, part of the 3D world
       }
     }
     for (let i = 0; i <= n; i++) box('mullion', .065, h + .08, .043, 0, h / 2 + .04, -length / 2 + pw * i, blinds ? m.white : m.black, g);
@@ -108,7 +108,7 @@ export function buildOffice() {
     for (const o of [-.44, .44]) box('door-frame', .075, 2.18, .045, x - .025, 1.09, z + o, m.steel, g);
     box('door-frame', .075, .045, .92, x - .025, 2.18, z, m.steel, g);
     box('door-handle', .12, .026, .12, x - .12, 1, z - .29, m.steel, g);
-    const s = sign(text, .32, .23, '#eeeeee'); s.rotation.y = -Math.PI / 2; s.position.set(x - .041, 1.65, z); g.add(s);
+    const s = sign(text, .32, .23, '#eeeeee'); s.rotation.y = -Math.PI / 2; s.position.set(x - .041, 1.65, z); g.add(s); // theme-ok: the office's own materials and signs, part of the 3D world
   }
   function sideTable(x, z, low = false) {
     const h = low ? .42 : .61;
@@ -247,7 +247,7 @@ export function buildOffice() {
   door('wc-door', 5.28, 7.7, 'WC'); door('exit-door', 5.28, 1.72, 'EXIT');
 
   // Phone rooms 1-3 with coloured numbered glass doors.
-  [{ n: 3, z: .575, color: '#cc4234' }, { n: 2, z: -.875, color: '#20a9b0' }, { n: 1, z: -2.325, color: '#df932b' }].forEach(({ n, z, color }) => {
+  [{ n: 3, z: .575, color: '#cc4234' }, { n: 2, z: -.875, color: '#20a9b0' }, { n: 1, z: -2.325, color: '#df932b' }].forEach(({ n, z, color }) => { // theme-ok: the office's own materials and signs, part of the 3D world
     const r = entity(`phone-${n}`, arch);
     box('phone-floor', 2.08, .018, 1.38, 4.2, .01, z, m.darkWood, r); box('phone-back', .11, 2.73, 1.45, 5.26, 1.365, z, m.wall, r);
     for (const s of [-1, 1]) box('phone-side', 2.16, 2.73, .085, 4.18, 1.365, z + s * .725, m.wall, r);
@@ -255,7 +255,7 @@ export function buildOffice() {
     for (const s of [-.69, .69]) box('door-jamb', .08, 2.71, .06, 3.1, 1.355, z + s, m.black, r);
     const leaf = new T.Group(); leaf.position.set(3.1, 0, z + .65); leaf.rotation.y = -.48; r.add(leaf);
     box('numbered-glass-door', .03, 2.58, 1.23, 0, 1.31, -.615, m.glass, leaf);
-    const num = sign(String(n), 1.08, 2.4, '#ffffffb8', color); num.rotation.y = -Math.PI / 2; num.position.set(-.018, 1.34, -.615); leaf.add(num);
+    const num = sign(String(n), 1.08, 2.4, '#ffffffb8', color); num.rotation.y = -Math.PI / 2; num.position.set(-.018, 1.34, -.615); leaf.add(num); // theme-ok: the office's own materials and signs, part of the 3D world
     for (const e of [0, -1.23]) box('door-edge', .06, 2.62, .04, 0, 1.33, e, m.black, leaf);
     box('phone-shelf', .46, .035, .86, 4.84, .76, z, m.timber); cafeChair(4.3, z, -Math.PI / 2);
   });
@@ -268,14 +268,14 @@ export function buildOffice() {
     for (const s of [-1, 1]) for (const o of [-.82, .82]) cafeChair(5 + s * .9, z + o, s > 0 ? Math.PI / 2 : -Math.PI / 2);
   });
   box('club-sign-panel', .04, 2.65, .63, 3.06, 1.325, -5.75, m.greyDoor, arch);
-  const club = sign('THE CLUB', 1.7, .31, '#dddddd'); club.rotation.set(0, -Math.PI / 2, Math.PI / 2); club.position.set(3.028, 1.4, -5.75); arch.add(club);
+  const club = sign('THE CLUB', 1.7, .31, '#dddddd'); club.rotation.set(0, -Math.PI / 2, Math.PI / 2); club.position.set(3.028, 1.4, -5.75); arch.add(club); // theme-ok: the office's own materials and signs, part of the 3D world
 
   // Red divider shelving between café and workspace.
   const dividerStart = L.columnX + DIM.columnDiameter / 2 + .067, dividerEnd = .05;
   const divider = entity('red-divider', furn, [(dividerStart + dividerEnd) / 2, 0, L.dividerZ]);
   divider.scale.x = (dividerEnd - dividerStart) / 5.99;
   const perf = canvasTexture(64, (g, w) => { g.fillStyle = 'white'; g.fillRect(0, 0, w, w); g.fillStyle = 'black'; for (const [x, y] of [[16, 16], [48, 48]]) { g.beginPath(); g.arc(x, y, 12, 0, Math.PI * 2); g.fill(); } }, [80, 18], false);
-  add('perforated-steel', new T.PlaneGeometry(5.95, 1.21), [0, 1.91, -.29], S({ color: 0xb43525, alphaMap: perf, alphaTest: .5, side: T.DoubleSide, roughness: .58 }), divider);
+  add('perforated-steel', new T.PlaneGeometry(5.95, 1.21), [0, 1.91, -.29], S({ color: 0xb43525, alphaMap: perf, alphaTest: .5, side: T.DoubleSide, roughness: .58 }), divider); // theme-ok: the office's own materials and signs, part of the 3D world
   for (let i = 0; i < 6; i++) box('white-cabinet-door', .97, .94, .55, -2.47 + i * .99, .81, 0, m.white, divider);
   for (const y of [1.31, 1.91, 2.53]) box('red-open-shelf', 5.99, .025, .62, 0, y, 0, m.red, divider);
   for (let i = 0; i <= 6; i++) for (const o of [-.31, .31]) { cyl('red-pole', .017, DIM.ceiling, -2.99 + i * .996, DIM.ceiling / 2, o, m.red, divider, .017, 8); cyl('pole-footplate', .042, .009, -2.99 + i * .996, .005, o, m.red, divider); }
@@ -315,7 +315,7 @@ export function buildOffice() {
 
   // Pendants and ceiling services (hidden in the desktop's cutaway view by default).
   const profile = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; profile.push(new T.Vector2(.025 + .29 * Math.sin(a), .255 * Math.cos(a))); }
-  const shade = new T.LatheGeometry(profile, 28), shadeMat = S({ color: 0x898e80, roughness: .72, side: T.DoubleSide });
+  const shade = new T.LatheGeometry(profile, 28), shadeMat = S({ color: 0x898e80, roughness: .72, side: T.DoubleSide }); // theme-ok: the office's own materials and signs, part of the 3D world
   const innerZ = [16, 12.1, 8.7, 5.2, 1.7, -1.8, -5.3, -8.8, -12.3, -15.8];
   const windowZ = [16, 12.1, L.dividerZ + 1.3, 5.2, 1.7, -1.8, -5.3, storageZ[1] - 1.3, -12.3, storageZ[2] + 1.3];
   for (const [name, x, zs] of [['window', L.windowX, windowZ], ['inner', L.innerX, innerZ]]) zs.forEach((z, i) => {

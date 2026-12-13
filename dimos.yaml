@@ -2,11 +2,29 @@
 title: Office
 version: "0.4.0"
 spec-version: v1.10
+theme: 2
 uses:
     "@storage":
         - dimdesk.skills
     "@css":
         - --dim-inset-bottom
+        - --dimos-desktop--font--mono
+        - --dimos-desktop--icon--primary
+        - --dimos-desktop--icon--secondary
+        - --dimos-desktop--line--normal
+        - --dimos-desktop--mode--dark
+        - --dimos-desktop--overlay--card
+        - --dimos-desktop--primary--bg--page
+        - --dimos-desktop--primary--bg--panel
+        - --dimos-desktop--primary--fg--accent
+        - --dimos-desktop--primary--fg--danger
+        - --dimos-desktop--primary--fg--muted
+        - --dimos-desktop--primary--fg--normal
+        - --dimos-desktop--primary--fg--ok
+        - --dimos-desktop--primary--fg--warn
+        - --dimos-desktop--solid--fg--danger
+        - --dimos-desktop--solid--fg--normal
+        - --dimos-desktop--state--hover
     "@dimos-gateway":
         # the running blueprint, whose robot joins the office as LIVE
         - GET /active

@@ -10,12 +10,21 @@ import { buildPrinter } from './printer.js';
 import { buildCostmap, planPath, snapToFree, costmapTexture } from './nav.js';
 import { loadTemplate, Robot } from './robots.js';
 import { findRun, kindOf, Live } from './live.js';
+import { onTheme } from 'https://cdn.jsdelivr.net/gh/jeff-hykin/dim-app@v0.28.0/source/theme_client.js';
 
 const $ = s => document.querySelector(s);
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const UI = 1; // layer for overlays the robots' cameras must not see
 const view = $('#view'), overlays = $('#overlays');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// A CSS color (index.html's variables, which are the theme's) as the browser works it out: for canvases, and as a THREE.Color for the 3D overlays.
+const probe = document.createElement('i'), paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+probe.hidden = true; document.body.append(probe);
+const cssText = css => { probe.style.color = css; return getComputedStyle(probe).color; };
+const cssColor = css => {
+  paint.clearRect(0, 0, 1, 1); paint.fillStyle = cssText(css); paint.fillRect(0, 0, 1, 1);
+  const [r, g, b] = paint.getImageData(0, 0, 1, 1).data; return new T.Color().setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace);
+};
 const ordinal = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const store = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -24,10 +33,10 @@ const keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(va
 // Apps and plugins. Manipulation runs on a model app chosen per task; patrols come from Dimensional Security.
 // Third-party names are concept placeholders drawn as plain monograms, not their logos.
 const MARKS = {
-  gi: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#121516"/><text x="12" y="15.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="#f2f4f3">GI</text></svg>',
-  pi: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f2efe8" stroke="#121516" stroke-width="1.2"/><text x="12" y="15.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="#121516">PI</text></svg>',
-  classic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#0d1010" stroke="#96cde8" stroke-width="1.2"/><text x="12" y="17" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="14" font-weight="600" fill="#96cde8">D</text></svg>',
-  security: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21 5v6.5c0 5.3-3.8 9.4-9 11-5.2-1.6-9-5.7-9-11V5z" fill="#0d1010" stroke="#86d2a4" stroke-width="1.4"/><path d="m8 12 3 3 5-6" fill="none" stroke="#86d2a4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gi: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#121516"/><text x="12" y="15.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="#f2f4f3">GI</text></svg>', // theme-ok: another company's monogram
+  pi: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f2efe8" stroke="#121516" stroke-width="1.2"/><text x="12" y="15.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="#121516">PI</text></svg>', // theme-ok: another company's monogram
+  classic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" style="fill: var(--panel-solid); stroke: var(--signal)" stroke-width="1.2"/><text x="12" y="17" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="14" font-weight="600" style="fill: var(--signal)">D</text></svg>',
+  security: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21 5v6.5c0 5.3-3.8 9.4-9 11-5.2-1.6-9-5.7-9-11V5z" style="fill: var(--panel-solid); stroke: var(--ok)" stroke-width="1.4"/><path d="m8 12 3 3 5-6" fill="none" style="stroke: var(--ok)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 const MANIP_TOOLS = [
   { sig: 'open(target)', desc: 'Open hinged doors and lids', where: 'Fridge · Open the door' },
@@ -69,14 +78,14 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 view.prepend(renderer.domElement);
-const scene = new T.Scene(); scene.background = new T.Color(0xdeddd5);
+const scene = new T.Scene(); scene.background = new T.Color(0xdeddd5); // theme-ok: the office's air (index.html's --scene)
 const envFor = r => { const p = new T.PMREMGenerator(r); const t = p.fromScene(new RoomEnvironment(), .04).texture; p.dispose(); return t; };
 const mainEnv = envFor(renderer); scene.environment = mainEnv; scene.environmentIntensity = .65;
 scene.add(new T.HemisphereLight(0xfffdef, 0x7b8078, 1.8));
 const sun = new T.DirectionalLight(0xffeedb, 2); sun.position.set(-17, 26, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 28, bottom: -28, far: 80 }); sun.shadow.normalBias = .025; sun.shadow.bias = -1.5e-4; scene.add(sun);
 const fill = new T.DirectionalLight(0xe9f3fa, .8); fill.position.set(8, 10, -12); scene.add(fill);
-const ground = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshStandardMaterial({ color: 0xdeddd5, roughness: 1 }));
+const ground = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshStandardMaterial({ color: 0xdeddd5, roughness: 1 })); // theme-ok: the office's floor
 ground.rotation.x = -Math.PI / 2; ground.position.y = -.245; ground.receiveShadow = true; scene.add(ground);
 
 const office = buildOffice(); Object.values(office.layers).forEach(l => scene.add(l));
@@ -187,9 +196,9 @@ const layersOn = { paths: true };
 const onUI = o => o.traverse(c => c.layers.set(UI));
 
 // Selection marker: a floating diamond and a floor ring, on the overlay layer.
-const plumb = new T.Mesh(new T.OctahedronGeometry(.11, 0), new T.MeshStandardMaterial({ color: 0x9fe0ff, emissive: 0x3aa6d8, emissiveIntensity: .9, roughness: .3, metalness: .1 }));
+const plumb = new T.Mesh(new T.OctahedronGeometry(.11, 0), new T.MeshStandardMaterial({ emissiveIntensity: .9, roughness: .3, metalness: .1 }));
 plumb.scale.y = 1.7; plumb.layers.set(UI); scene.add(plumb);
-const ring = new T.Mesh(new T.RingGeometry(.44, .5, 48), new T.MeshBasicMaterial({ color: 0x96cde8, transparent: true, opacity: .9, depthWrite: false }));
+const ring = new T.Mesh(new T.RingGeometry(.44, .5, 48), new T.MeshBasicMaterial({ transparent: true, opacity: .9, depthWrite: false }));
 ring.rotation.x = -Math.PI / 2; ring.layers.set(UI); scene.add(ring);
 
 // Agent log.
@@ -336,9 +345,9 @@ function runSteps(robot, steps, replace = true) {
 function showPath(robot, points) {
   hidePath(robot);
   const g = new T.Group();
-  const line = new T.Line(new T.BufferGeometry().setFromPoints([robot.pos.clone(), ...points].map(p => V(p.x, .05, p.z))), new T.LineDashedMaterial({ color: 0x1f6f97, dashSize: .2, gapSize: .12 }));
+  const line = new T.Line(new T.BufferGeometry().setFromPoints([robot.pos.clone(), ...points].map(p => V(p.x, .05, p.z))), new T.LineDashedMaterial({ color: cssColor('var(--route)'), dashSize: .2, gapSize: .12 }));
   line.computeLineDistances(); g.add(line);
-  const goal = new T.Mesh(new T.RingGeometry(.16, .22, 32), new T.MeshBasicMaterial({ color: 0x1f6f97, transparent: true, opacity: .85, depthWrite: false }));
+  const goal = new T.Mesh(new T.RingGeometry(.16, .22, 32), new T.MeshBasicMaterial({ color: cssColor('var(--route)'), transparent: true, opacity: .85, depthWrite: false }));
   goal.rotation.x = -Math.PI / 2; goal.position.set(points.at(-1).x, .05, points.at(-1).z); g.add(goal);
   onUI(g); g.visible = layersOn.paths; scene.add(g); robot.pathViz = g;
 }
@@ -646,12 +655,21 @@ function startTour(robot) {
 
 // Patrol routes: draw flags on the floor, then the robot loops through them in the background.
 let draw = null;
-const flagMat = new T.MeshStandardMaterial({ color: 0x2f8fc1, emissive: 0x2f8fc1, emissiveIntensity: .25, side: T.DoubleSide, roughness: .5 });
-const poleMat = new T.MeshStandardMaterial({ color: 0x22292b, roughness: .5 });
+const flagMat = new T.MeshStandardMaterial({ emissiveIntensity: .25, side: T.DoubleSide, roughness: .5 });
+const poleMat = new T.MeshStandardMaterial({ roughness: .5 });
+// the overlays' colors from the theme, now and on every change (paths, flag rings and labels take the current ones when drawn)
+const paintOverlays = () => {
+  plumb.material.color.copy(cssColor('color-mix(in srgb, var(--signal) 70%, var(--ink))'));
+  plumb.material.emissive.copy(cssColor('var(--flag)'));
+  ring.material.color.copy(cssColor('var(--signal)'));
+  flagMat.color.copy(cssColor('var(--flag)')); flagMat.emissive.copy(flagMat.color);
+  poleMat.color.copy(cssColor('color-mix(in srgb, var(--ink) 12%, var(--panel-solid))'));
+};
+paintOverlays(); onTheme(paintOverlays);
 function labelSprite(text) {
   const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
-  g.fillStyle = '#0d1010'; g.beginPath(); g.roundRect(4, 8, 120, 48, 14); g.fill();
-  g.fillStyle = '#96cde8'; g.font = '600 30px IBM Plex Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 33);
+  g.fillStyle = cssText('var(--panel-solid)'); g.beginPath(); g.roundRect(4, 8, 120, 48, 14); g.fill();
+  g.fillStyle = cssText('var(--signal)'); g.font = '600 30px IBM Plex Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 33);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
   const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.scale.set(.5, .25, 1); sp.renderOrder = 5; return sp;
 }
@@ -660,7 +678,7 @@ function flagMesh(p, i) {
   const pole = new T.Mesh(new T.CylinderGeometry(.014, .014, .95, 8), poleMat); pole.position.y = .475; g.add(pole);
   const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(.3, -.09); s.lineTo(0, -.18);
   const pennant = new T.Mesh(new T.ShapeGeometry(s), flagMat); pennant.position.set(.012, .93, 0); g.add(pennant);
-  const base = new T.Mesh(new T.RingGeometry(.1, .14, 24), new T.MeshBasicMaterial({ color: 0x2f8fc1, transparent: true, opacity: .8, depthWrite: false }));
+  const base = new T.Mesh(new T.RingGeometry(.1, .14, 24), new T.MeshBasicMaterial({ color: cssColor('var(--flag)'), transparent: true, opacity: .8, depthWrite: false }));
   base.rotation.x = -Math.PI / 2; base.position.y = .06; g.add(base);
   const lab = labelSprite(ordinal(i + 1)); lab.position.y = 1.18; g.add(lab);
   return g;
@@ -670,7 +688,7 @@ function drawRoute(group, flags, closed) {
   flags.forEach((f, i) => group.add(flagMesh(f, i)));
   if (flags.length > 1) {
     const pts = [...flags, ...(closed && flags.length > 2 ? [flags[0]] : [])].map(f => V(f.x, .07, f.z));
-    const line = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({ color: 0x1f6f97, dashSize: .16, gapSize: .12 }));
+    const line = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({ color: cssColor('var(--route)'), dashSize: .16, gapSize: .12 }));
     line.computeLineDistances(); group.add(line);
   }
   onUI(group);
@@ -1112,7 +1130,7 @@ function drawDetections(pie) {
     }
     if (!front || x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) continue;
     const l = (x0 + 1) * 50 - 2, r = (x1 + 1) * 50 + 2, t = (1 - y1) * 50 - 2, b = (1 - y0) * 50 + 2;
-    parts.push(`<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" fill="none" stroke="#96cde8" stroke-width="1.2" vector-effect="non-scaling-stroke"/><text x="${l}" y="${n % 2 ? Math.min(98, b + 6) : Math.max(6, t - 1.5)}" fill="#96cde8" font-size="6" font-family="IBM Plex Mono, monospace">${it.id} ${it.conf.toFixed(2)}</text>`);
+    parts.push(`<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" fill="none" style="stroke: var(--signal)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><text x="${l}" y="${n % 2 ? Math.min(98, b + 6) : Math.max(6, t - 1.5)}" style="fill: var(--signal)" font-size="6" font-family="IBM Plex Mono, monospace">${it.id} ${it.conf.toFixed(2)}</text>`);
   }
   pie.svg.innerHTML = parts.join('');
 }

@@ -22,7 +22,7 @@ function gear() {
 
 function screen() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#0d1b22'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#96cde8'; g.font = '600 34px monospace';
+  g.fillStyle = '#0d1b22'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#96cde8'; g.font = '600 34px monospace'; // theme-ok: the printer's own screen, part of the 3D world
   g.fillText('DONE', 18, 52); g.font = '24px monospace'; g.fillText('100%  2h14m', 18, 96);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.MeshBasicMaterial({ map: t });
 }
